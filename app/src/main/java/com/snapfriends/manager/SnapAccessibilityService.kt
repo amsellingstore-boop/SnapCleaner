@@ -3,15 +3,33 @@ package com.snapfriends.manager
 import android.accessibilityservice.AccessibilityService
 import android.view.accessibility.AccessibilityEvent
 
-/**
- * Safe starter only: observes foreground window changes for accessibility setup/testing.
- * It intentionally does not inspect Snapchat friend data, click Snapchat controls,
- * or perform bulk removals. Those actions are not supported by an official Snapchat API.
- */
 class SnapAccessibilityService : AccessibilityService() {
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Reserved for transparent, user-initiated accessibility assistance.
+        val packageName = event?.packageName?.toString() ?: return
+
+        val isSnapchatOpen =
+            packageName == "com.snapchat.android"
+
+        getSharedPreferences("SnapCleaner", MODE_PRIVATE)
+            .edit()
+            .putBoolean("snapchat_open", isSnapchatOpen)
+            .apply()
     }
 
-    override fun onInterrupt() = Unit
+    override fun onInterrupt() {
+        getSharedPreferences("SnapCleaner", MODE_PRIVATE)
+            .edit()
+            .putBoolean("snapchat_open", false)
+            .apply()
+    }
+
+    override fun onDestroy() {
+        getSharedPreferences("SnapCleaner", MODE_PRIVATE)
+            .edit()
+            .putBoolean("snapchat_open", false)
+            .apply()
+
+        super.onDestroy()
+    }
 }
