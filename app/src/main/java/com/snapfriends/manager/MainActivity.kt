@@ -11,6 +11,8 @@ import android.widget.TextView
 
 class MainActivity : Activity() {
 
+    private lateinit var statusText: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -21,13 +23,19 @@ class MainActivity : Activity() {
             setBackgroundColor(0xFF101114.toInt())
         }
 
-        fun addText(value: String, size: Float, color: Int = 0xFFFFFFFF.toInt()) {
-            root.addView(TextView(this).apply {
+        fun addText(
+            value: String,
+            size: Float,
+            color: Int = 0xFFFFFFFF.toInt()
+        ): TextView {
+            val view = TextView(this).apply {
                 text = value
                 textSize = size
                 setTextColor(color)
                 setPadding(0, 12, 0, 12)
-            })
+            }
+            root.addView(view)
+            return view
         }
 
         addText("SNAP CLEANER", 28f, 0xFFF5C400.toInt())
@@ -36,8 +44,8 @@ class MainActivity : Activity() {
         addText("ACCESSIBILITY", 18f, 0xFFF5C400.toInt())
 
         addText(
-            "Connection status: Check in Settings",
-            15f,
+            "Enable the accessibility helper to detect Snapchat activity.",
+            14f,
             0xFFB8BAC2.toInt()
         )
 
@@ -53,16 +61,24 @@ class MainActivity : Activity() {
 
         addText("SNAPCHAT", 18f, 0xFFF5C400.toInt())
 
+        statusText = addText(
+            "Status: Not detected",
+            16f,
+            0xFFB8BAC2.toInt()
+        )
+
         val snapchatButton = Button(this).apply {
             text = "OPEN SNAPCHAT"
             setOnClickListener {
                 val launchIntent =
-                    packageManager.getLaunchIntentForPackage("com.snapchat.android")
+                    packageManager.getLaunchIntentForPackage(
+                        "com.snapchat.android"
+                    )
 
                 if (launchIntent != null) {
                     startActivity(launchIntent)
                 } else {
-                    addText("Snapchat is not installed.", 14f, 0xFFFF7777.toInt())
+                    statusText.text = "Snapchat is not installed."
                 }
             }
         }
@@ -72,8 +88,8 @@ class MainActivity : Activity() {
 
         addText(
             "Friend scanning is not available yet. " +
-            "Snapchat does not provide third-party apps with complete friend relationship data.",
-            15f,
+            "Snapchat does not provide complete third-party friend relationship data.",
+            14f,
             0xFFB8BAC2.toInt()
         )
 
@@ -84,5 +100,27 @@ class MainActivity : Activity() {
         )
 
         setContentView(root)
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        if (::statusText.isInitialized) {
+            val preferences = getSharedPreferences(
+                "SnapCleaner",
+                MODE_PRIVATE
+            )
+
+            val detected = preferences.getBoolean(
+                "snapchat_open",
+                false
+            )
+
+            statusText.text = if (detected) {
+                "Status: Snapchat detected"
+            } else {
+                "Status: Not detected"
+            }
+        }
     }
 }
