@@ -3,4 +3,4 @@
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="250"
     android:canRetrieveWindowContent="true"
-    android:description="Accessibility helper for user-initiated on-screen assistance. It does not extract Snapchat data or remove friends automatically." />
+    android:description="@string/accessibility_service_description" />
